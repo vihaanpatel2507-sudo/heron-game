@@ -27,6 +27,8 @@ What there is to do
   Fishing at three places, six kinds of fish
   A pagoda with a bell, Cloud Shrine, a castle, a watchtower, two farms
   Kumo, your horse. He comes from anywhere when you call.
+To find a place: press M, click it on the map, and choose "Let the wind guide me". The white heron flies ahead
+and waits for you. Faded places are still to be found; you can travel straight to the ones you have been to.
 What you find gives you capes, saddles and a straw hat. You put them on in the journal.
 
 Keys (press K in the game for all of them, with a picture of the keyboard)
