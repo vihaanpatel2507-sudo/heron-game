@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Heron Field: The Open World</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="game/game.css">
+<script type="importmap">{"imports":{"three":"./three/three.module.js"}}</script>
+</head>
+<body data-bytes="66000000">
+<canvas id="scene" tabindex="0" aria-label="The open world of Heron Field"></canvas>
+<div id="hud" hidden>
+ <div id="goal"><b></b><span></span></div>
+ <canvas id="mini" width="352" height="352" aria-label="Small map"></canvas>
+ <div id="title-card"><h2></h2><p></p></div>
+ <div id="toasts" role="status"></div>
+ <div id="prompt" hidden></div>
+ <div id="talk" hidden><h3></h3><p></p><div class="picks"></div></div>
+ <div id="meter" hidden><i></i><em></em></div>
+ <div id="hint" hidden></div>
+ <div id="keytip"><kbd>K</kbd>Keys</div>
+ <div id="looktip" hidden>Click to look around with the mouse</div>
+</div>
+<div id="touch" hidden></div>
+<div id="fade"></div>
+<div id="menu" hidden></div>
+<div id="load"><div class="in"><h1>Heron Field</h1><p>A country about four kilometres across, to walk, ride and swim through. There is no fighting: look for flower fields, hot springs, shrines and people who could use a hand.</p><div class="track"><i id="bar"></i></div><div class="row"><span id="what">Fetching the world</span><span id="pct">0%</span></div></div></div>
+<script>
+// If a file or the graphics library cannot load, say so instead of leaving the bar standing still.
+for (const type of ['error', 'unhandledrejection']) addEventListener(type, e => {
+  const what = document.getElementById('what')
+  if (what) what.textContent = 'Something did not load. Reload the page to try again.'
+  ;(window.ERR ||= []).push(String(e.reason?.stack || e.error?.stack || e.message || e.type))
+}, true)
+</script>
+<script type="module" src="game/main.js"></script>
+</body>
+</html>

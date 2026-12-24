@@ -1,0 +1,6 @@
+// For the checks: the project at /, this folder at /_s/, and POST /_shot?name=x.jpg saves a picture.
+import http from 'node:http';import fs from 'node:fs';import path from 'node:path'
+import {fileURLToPath} from 'node:url'
+const S=path.dirname(fileURLToPath(import.meta.url)),P=path.resolve(S,'../../../..'),T={html:'text/html',js:'text/javascript',mjs:'text/javascript',json:'application/json',jpg:'image/jpeg',png:'image/png',css:'text/css'}
+http.createServer((q,r)=>{const u=new URL(q.url,'http://x'),p=decodeURIComponent(u.pathname);if(q.method==='POST'&&p==='/_shot'){const b=[];q.on('data',c=>b.push(c));q.on('end',()=>{fs.writeFileSync(path.join(S,path.basename(u.searchParams.get('name'))),Buffer.concat(b));r.end('ok')});return}
+ const root=p.startsWith('/_s/')?S:P,f=path.join(root,p.startsWith('/_s/')?p.slice(4):p.endsWith('/')?p+'index.html':p);if(!f.startsWith(root)){r.statusCode=403;return r.end()}fs.stat(f,(e,s)=>{if(e||!s.isFile()){r.statusCode=404;return r.end('no')}r.writeHead(200,{'content-type':T[f.split('.').pop()]||'application/octet-stream','content-length':s.size,'cache-control':'no-cache'});fs.createReadStream(f).pipe(r)})}).listen(8161,'127.0.0.1',()=>console.log('up 8161'))

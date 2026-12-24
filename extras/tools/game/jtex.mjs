@@ -1,0 +1,3 @@
+import fs from 'node:fs'
+const D='/private/tmp/claude-501/s/237776497725/scratchpad/dl/japan/',O='/private/tmp/claude-501/s/237776497725/scratchpad/out/jt/'
+for(const f of fs.readdirSync(D)){const b=fs.readFileSync(D+f),n=b.readUInt32LE(12),B=28+n,j=JSON.parse(b.subarray(20,20+n).toString());const m=j.materials[j.meshes.map((x,i)=>x).length?0:0];j.materials.forEach((m,k)=>{const t=m.pbrMetallicRoughness?.baseColorTexture;if(!t)return;const im=j.images[j.textures[t.index].source],v=j.bufferViews[im.bufferView];fs.writeFileSync(O+f.replace('.glb','')+'_'+k+'.'+im.mimeType.split('/')[1],b.subarray(B+(v.byteOffset||0),B+(v.byteOffset||0)+v.byteLength))})}

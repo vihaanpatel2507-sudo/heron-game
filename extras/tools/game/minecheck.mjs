@@ -1,0 +1,2 @@
+import {mine} from './mine.mjs';import {Bench} from './kit.mjs'
+for(const k in mine){const b=new Bench(k.length*7+3),t=performance.now();mine[k](b);let bad=0;for(const v of b.P)if(!isFinite(v))bad++;const lo=[9e9,9e9,9e9],hi=[-9e9,-9e9,-9e9];b.P.forEach((v,i)=>{lo[i%3]=Math.min(lo[i%3],v);hi[i%3]=Math.max(hi[i%3],v)});console.log(k.padEnd(10),String(b.I.length/3).padStart(6),'size',hi.map((h,i)=>(h-lo[i]).toFixed(1)).join('x'),bad?'BAD '+bad:'',(performance.now()-t|0)+'ms')}

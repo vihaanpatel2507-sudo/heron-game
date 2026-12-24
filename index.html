@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Heron Field</title>
+<meta name="claude:search" content="A real-time 3D scene of a cloaked samurai standing in tall grass above a mountain lake. Buttons send him running to six stops: home, shrine gate, pond, bamboo, campfire and banners. Moving the cursor parts the grass, clicking sends a gust, and dragging turns the camera. The sun, moon and light follow the viewer's clock, with sliders for time and wind, plus rain and a sword draw. Dark, cinematic, autumn maple and red torii gate; also called samurai background or interactive meadow.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#efe9dc;--dim:#b9b2a3;--line:rgba(239,233,220,.2);--glass:rgba(16,16,18,.55);--red:#d2532f}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d0e10;color:var(--ink);font:14px/1.4 "Avenir Next","Segoe UI",system-ui,sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+#load{position:fixed;inset:0;display:grid;align-content:end;padding:clamp(24px,6vw,72px);background:#0d0e10;transition:opacity 1.2s;z-index:3}
+#load.gone{opacity:0;pointer-events:none}
+#load h1{margin:0 0 6px;font:500 clamp(34px,6vw,64px)/1.02 "Iowan Old Style","Palatino Linotype",Georgia,serif;letter-spacing:-.01em;text-wrap:balance}
+#load p{margin:0 0 22px;color:var(--dim);max-width:46ch}
+.track{height:2px;background:var(--line);overflow:hidden}.track i{display:block;height:100%;background:var(--red);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.row{display:flex;justify-content:space-between;margin-top:10px;color:var(--dim);font-variant-numeric:tabular-nums}
+#ui{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;bottom:max(14px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 14px;padding:8px 14px;background:var(--glass);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;transition:opacity 1s;z-index:2;max-width:calc(100vw - 20px)}
+#ui.in{opacity:.55}#ui:hover,#ui:focus-within{opacity:1}
+label{display:flex;align-items:center;gap:8px;color:var(--dim)}output{color:var(--ink);min-width:5.2em;font-variant-numeric:tabular-nums}
+input[type=range]{accent-color:var(--red);width:clamp(90px,14vw,170px);height:28px;margin:0}#wind{width:80px}
+button{font:inherit;color:var(--ink);background:none;border:1px solid transparent;border-radius:7px;padding:6px 9px;cursor:pointer;white-space:nowrap}
+button:hover{border-color:var(--line)}button[aria-pressed=true]{background:rgba(210,83,47,.28);border-color:rgba(210,83,47,.6)}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (max-width:640px){#ui{gap:4px 8px;padding:8px}label span{display:none}}
+#stops{position:fixed;left:0;right:0;top:max(14px,env(safe-area-inset-top));margin:0 auto;width:fit-content;max-width:calc(100vw - 20px);display:flex;gap:2px;padding:5px;background:var(--glass);border:1px solid var(--line);border-radius:12px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow-x:auto;scrollbar-width:none;opacity:0;transition:opacity 1s;z-index:2}
+#stops.in{opacity:.8}#stops:hover,#stops:focus-within{opacity:1}
+#stops button{position:relative;flex:none;color:var(--dim)}#stops button[aria-current=location]{color:var(--ink);background:rgba(239,233,220,.14)}
+@media (max-width:480px){#stops{flex-wrap:wrap;justify-content:center;max-width:300px}#stops button{flex:1 0 30%}}
+#stops [data-going]{color:var(--ink)}#stops [data-going]::after{content:"";position:absolute;left:9px;right:9px;bottom:3px;height:2px;background:var(--red);transform-origin:left;animation:go 1.4s ease-in-out infinite}
+@keyframes go{0%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}
+button:disabled{opacity:.45;cursor:default;border-color:transparent}
+#where{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (prefers-reduced-motion:reduce){#stops [data-going]::after{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"./three/three.module.js"}}</script>
+</head>
+<body data-bytes="40800000">
+<canvas id="scene" aria-label="A samurai in tall grass among mountains. Move to part the grass, drag to look around, click him to draw his sword."></canvas>
+<div id="load"><h1>Heron Field</h1><p>Pick one of six stops and he runs there. Move through the grass to part it, drag to look around, scroll to come closer. Click the ground to send a gust, or click him to draw his sword.</p><div class="track"><i id="bar"></i></div><div class="row"><span id="what">Fetching the scene</span><span id="pct">0%</span></div></div>
+<nav id="stops" aria-label="Send him to a stop"></nav><p id="where" role="status"></p>
+<div id="ui" role="group" aria-label="Scene controls">
+<label><span>Time</span><input id="hour" type="range" min="0" max="23.98" step="0.02" aria-label="Time of day"><output id="clock"></output></label><button id="now" aria-pressed="true">Now</button>
+<label><span>Wind</span><input id="wind" type="range" min="0" max="1" step="0.01" aria-label="Wind"></label>
+<button id="rain" aria-pressed="false">Rain</button><button id="sword" aria-pressed="false">Draw sword</button><button id="view">Reset view</button><button id="sound" aria-pressed="false">Sound</button><button id="play">Pause</button>
+</div>
+<script>
+// If a file or the graphics library cannot load, say so instead of leaving the bar standing still.
+for (const type of ['error', 'unhandledrejection']) addEventListener(type, () => {
+  const what = document.getElementById('what')
+  if (what) what.textContent = 'Something did not load. Reload the page to try again.'
+})
+</script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

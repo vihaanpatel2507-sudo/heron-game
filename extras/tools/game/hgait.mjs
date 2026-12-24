@@ -1,0 +1,9 @@
+import fs from 'node:fs';import * as THREE from '/Users/vihaanpatel/Desktop/projects/Heron game/three/three.module.js'
+const F='/Users/vihaanpatel/Desktop/projects/Heron game/data/game/'
+for(const nm of['horse','deer']){const H=JSON.parse(fs.readFileSync(F+nm+'.json')),B=fs.readFileSync(F+nm+'.bin'),buf=B.buffer.slice(B.byteOffset,B.byteOffset+B.length)
+const o=H.nodes.map(n=>{const b=new THREE.Object3D;b.name=n.name;if(n.t)b.position.fromArray(n.t);if(n.r)b.quaternion.fromArray(n.r);if(n.s)b.scale.fromArray(n.s);return b}),R=new THREE.Object3D;H.nodes.forEach((n,i)=>(n.par<0?R:o[n.par]).add(o[i]));R.updateMatrixWorld(true);const v=new THREE.Vector3,f2=p=>p.toArray().map(x=>+x.toFixed(2)).join(',')
+console.log(nm,o.map((b,i)=>`${i}:${b.name}<${H.nodes[i].par}(${f2(b.getWorldPosition(v))})`).join(' '))
+const at=(c,f)=>{const n=H.joints.length,q=new Int16Array(buf,c.r,(c.f+1)*n*4);H.joints.forEach((j,k)=>{const e=(f*n+k)*4;o[j].quaternion.set(q[e],q[e+1],q[e+2],q[e+3]).normalize()});for(const k in c.mv){const p=new Float32Array(buf,c.mv[k],(c.f+1)*3);o[H.joints[k]].position.set(p[f*3],p[f*3+1],p[f*3+2])}R.updateMatrixWorld(true)}
+const toes=o.filter(b=>/(Toe|toe)\.[LR]$/.test(b.name));
+for(const n in H.clips){const c=H.clips[n],T=toes.map(()=>[]),S=[];for(let f=0;f<=c.f;f++){at(c,f);toes.forEach((t,i)=>T[i].push(t.getWorldPosition(new THREE.Vector3)));S.push(o[H.joints[0]].getWorldPosition(new THREE.Vector3))}let s=0,k=0;T.forEach(A=>{const lo=Math.min(...A.map(p=>p.y));for(let f=0;f<c.f;f++)if(A[f].y<lo+.05&&A[f+1].y<lo+.05){s+=(A[f].z-A[f+1].z)*c.f/c.d;k++}});console.log(' ',n,c.d.toFixed(3),'speed',(s/k).toFixed(2),'low',T.map(A=>Math.min(...A.map(p=>p.y)).toFixed(2)).join(),'root z',S.map(p=>p.z.toFixed(2)).slice(0,20).join(),'y',S.map(p=>p.y.toFixed(2)).slice(0,20).join())
+ console.log('     contact at',T.map((A,i)=>toes[i].name+':'+(A.findIndex(p=>p.z===Math.max(...A.map(q=>q.z)))/c.f).toFixed(2)).join(' '))}}

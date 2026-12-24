@@ -1,0 +1,3 @@
+import fs from 'node:fs';import zlib from 'node:zlib'
+const F='/Users/vihaanpatel/Desktop/projects/Heron game/data/game/',B=[],J={};let at=0;for(const f of fs.readdirSync('out/built').filter(f=>f.endsWith('.json')).sort()){const n=f.slice(0,-5),j=JSON.parse(fs.readFileSync('out/built/'+f)),b=fs.readFileSync('out/built/'+n+'.bin');for(const l of j.lods)if(l)for(const k of'pqcgi')l[k]+=at;B.push(b);at+=b.length;while(at%4){B.push(Buffer.alloc(1));at++}J[n]=j}
+const z=zlib.gzipSync(Buffer.concat(B),{level:9});fs.writeFileSync(F+'built.bin.gz',z);fs.writeFileSync(F+'built.json',JSON.stringify(J));console.log('pieces',Object.keys(J).length,'raw',(at/1e6).toFixed(1),'MB, zipped',(z.length/1e6).toFixed(1),'MB, json',(JSON.stringify(J).length/1e3|0)+'KB')

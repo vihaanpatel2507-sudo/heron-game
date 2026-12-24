@@ -1,0 +1,2 @@
+import {open} from './brave.mjs';for(const v of process.argv.slice(2)){const [w,P]=v.split(':');const b=await open({w:1512,h:860,dpr:2});try{await b.load(`http://127.0.0.1:8161/${w==='old'?'_s/keep/v1/':''}game.html?go=new`);await b.ev(`await new Promise(r=>{const s=document.createElement('script');s.src='/_s/run.js?'+Date.now();s.onload=r;document.head.append(s)});0`);console.log(w,P,JSON.stringify(await b.ev(`return RUN(9,'${P}')`)))}catch(e){console.log(w,P,e.message.slice(0,200))}finally{await b.close()}await new Promise(r=>setTimeout(r,500))}
+process.exit(0)

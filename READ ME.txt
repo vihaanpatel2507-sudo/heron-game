@@ -1,0 +1,86 @@
+HERON FIELD
+
+There are two things in this folder: the open-world GAME, and the 3D WORLD with the six stops.
+Both work without internet.
+
+
+THE GAME
+Double-click "Heron Field.html". That is all: the whole game is in that one file and runs in your browser.
+No Python, no Terminal, nothing to install. You can copy that one file to another computer and open it there
+(Mac, Windows or Linux) in a recent Chrome, Edge, Brave, Safari or Firefox.
+If the wrong program opens it, right-click the file, choose "Open with", and pick your browser.
+
+The game suits itself to the computer: it measures the graphics chip at the start and draws a simpler picture
+on a weaker one, so that it stays smooth. If the first page says that the browser draws without the graphics
+chip, turn on "hardware acceleration" in the browser's settings and open the file again.
+
+"Play Heron Field.command" (Mac, needs Python) still works and shows changes made to the files in "game" at once.
+After changing those files, "node extras/tools/game/onefile.mjs" makes a new "Heron Field.html".
+
+A country about four kilometres across, to walk, ride, climb and swim through. There is no fighting:
+he carries his sword and can draw it, and that is all.
+
+What there is to do
+  The Night of Lanterns      the main story. It starts with Headwoman Chiyo in Sagimura Village.
+  Six people with a task     fish, herbs, a lost hat, a letter, a ride against time, the deer
+  12 wayside shrines, 24 paper cranes, haiku, hot springs, three kinds of flower field
+  Fishing at three places, six kinds of fish
+  A pagoda with a bell, Cloud Shrine, a castle, a watchtower, two farms
+  Kumo, your horse. He comes from anywhere when you call.
+What you find gives you capes, saddles and a straw hat. You put them on in the journal.
+
+Keys (press K in the game for all of them, with a picture of the keyboard)
+  W A S D  walk          Shift  run           Space  jump, climb       Mouse  look around
+  E        talk, pick up, sit, pray, get on the horse                  F      draw the sword
+  H        call the horse                     G      ask the wind the way
+  M        map           J      journal       K      keys              Esc    menu and settings
+  C        slow walk     V      view near/far Q      hide the signs for a photo
+The arrow keys work like W A S D. On the K page you can press any key to see that it arrives.
+A game controller works too, and so does a touch screen.
+
+Your journey is saved by itself, in the browser you play in. Another browser starts a new journey, and so does
+switching between "Heron Field.html" and "Play Heron Field.command".
+If it is not smooth: Esc, Settings, and choose a lower sharpness or less grass.
+
+
+THE 3D WORLD WITH SIX STOPS
+Double-click "Open Heron Field.command" (Mac, needs Python). Close the small Terminal window when you are finished.
+The buttons at the top send him running: Home, Shrine gate, Pond, Bamboo, Campfire, Banners.
+Press another stop while he runs and he changes course.
+Press the same stop a second time and he is there at once.
+If your Mac is set to Reduce Motion, he always arrives that way, without the run.
+
+Controls
+Move the mouse   part the grass
+Drag             look around
+Scroll           come closer
+Click the ground send a gust of wind
+Click him        draw his sword (when he is not running)
+The bar at the bottom has time of day, wind, rain, sword, reset view, sound and pause.
+The picture gets sharper or lighter by itself to suit your computer.
+
+
+WHAT IS IN HERE
+Heron Field.html              the whole game in one file
+game.html, game, data/game    the same game as separate files, to change it
+index.html, js, data, three   the 3D world (the game uses these too, so keep them together)
+pictures/game                 pictures from the game
+pictures                      all six stops and the run, at day, dusk and night (1920 x 1200)
+chat-background/white-heron   the version that sits behind the Claude chat (0.4.0)
+extras/older-versions         earlier chat backgrounds (0.2.0 and 0.3.0)
+extras/tools                  the scripts used to make the scene; not needed to run it. The large raw
+                              downloads they start from are not included.
+extras/tools/game             the scripts that built the game's land, people and buildings, and the checks
+js/stops.js                   builds the six stops
+js/journey.js                 finds his way between them and runs him there
+js/mirror.js                  the reflection in the pond
+shoot.html, js/shoot.js       the same world with the tools that made the pictures
+
+CREDITS
+Samurai base model: Grab3D (grab3d.com), listed as CC0. Armour, cloak and textures reworked for this scene.
+Horse, deer and part of the Japanese buildings: Grab3D (grab3d.com), listed as CC0, reworked for the game.
+Movements in the game: Quaternius (quaternius.com), CC0.
+Villagers, the rest of the buildings, all sounds and all music: made for this game.
+Skies, ground textures, rocks, plants, sword and lantern: Poly Haven (polyhaven.com), CC0.
+Trees: ez-tree by Daniel Greenheck, MIT licence.
+3D library: three.js, MIT licence (three/LICENSE).
