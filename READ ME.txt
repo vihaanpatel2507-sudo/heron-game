@@ -14,6 +14,10 @@ The game suits itself to the computer: it measures the graphics chip at the star
 on a weaker one, so that it stays smooth. If the first page says that the browser draws without the graphics
 chip, turn on "hardware acceleration" in the browser's settings and open the file again.
 
+The game starts in five steps, and the loading page names the step and the very thing it is working on.
+If the graphics chip stops, a card says at which step, and the button "Reload Graphics" loads the game again
+with a simpler picture. "Copy details" on that card copies everything that helps to find the cause.
+
 "Play Heron Field.command" (Mac, needs Python) still works and shows changes made to the files in "game" at once.
 After changing those files, "node extras/tools/game/onefile.mjs" makes a new "Heron Field.html".
 

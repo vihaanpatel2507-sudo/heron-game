@@ -1,13 +1,13 @@
 // Kumo, the grey horse: comes when called, carries him at a walk, a trot or a gallop, jumps, and swims.
 import * as THREE from 'three'
-import {fit,tex,clamp,mix,smooth} from '../js/kit.js'
+import {fit,clamp,mix,smooth} from '../js/kit.js'
 import {loadBeast,outline,strap} from './beast.js'
 import {fuse} from './fuse.js'
 import {wrap} from './player.js'
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI,X=V(1),Y=V(0,1),Z=V(0,0,1)
 export const SADDLES=[['red','Red lacquer',[92,20,13],[.3,.03,.02],''],['black','Black lacquer',[22,20,22],[.34,.19,.045],'Win the ride for the courier'],['white','Shell white',[172,164,148],[.10,.12,.22],'Catch 6 kinds of fish'],['green','Pine green',[26,52,36],[.42,.36,.22],'Get close to the deer']]
 export async function makeSteed(G){
- const {scene,land,solids,me,input,hero,ui}=G,B=G.built,kind=await loadBeast('horse',{rough:1.08,color:0xc6c3bf}),[worn,wool,hide]=await Promise.all([tex('data/tex/worn_d.jpg',{srgb:true}),tex('data/tex/wool_boucle_n.jpg'),tex('data/tex/fabric_leather_02_n.jpg')]),rig=kind.make(),{root,bone}=rig,K=hero.kit;scene.add(root)
+ const {scene,land,solids,me,input,hero,ui}=G,B=G.built,kind=await loadBeast('horse',{rough:1.08,color:0xc6c3bf}),{worn,wool,hide}=hero.fabrics/* the same three pictures the samurai wears: one copy on the chip is enough */,rig=kind.make(),{root,bone}=rig,K=hero.kit;scene.add(root)
  const g0=kind.geos[0],topAt=z=>{const p=g0.attributes.position;let y=0;for(let i=0;i<p.count;i++)if(Math.abs(p.getX(i))<.035&&Math.abs(p.getZ(i)-z)<.03)y=Math.max(y,p.getY(i));return y},SZ=-.045,back=topAt(SZ),SAD=V(0,back+.012,SZ),SP='spine_04'
  // ---- tack: straps laid on the body where it is widest, in red cord with tassels
  const cord=fit(new THREE.MeshStandardMaterial({color:0x9c2a1c,map:worn,normalMap:wool,normalScale:new THREE.Vector2(1.1,1.1),roughness:.96})),leather=fit(new THREE.MeshStandardMaterial({color:0x6a4630,map:worn,normalMap:hide,roughness:.68})),brass=fit(new THREE.MeshStandardMaterial({color:0xb08a3a,roughness:.35,metalness:.9})),sets=[]

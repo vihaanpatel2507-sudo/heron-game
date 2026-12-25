@@ -2,8 +2,8 @@
 // Further off a second, coarser shadow picture covers two hundred metres around him, so whole forests and villages throw real shadows.
 import * as THREE from 'three'
 import {U,shared} from '../js/kit.js'
-const C=THREE.ShaderChunk,FN=2048,FS=210,FD=900
-export const NEARD=230
+const C=THREE.ShaderChunk,FN=1024,FS=210,FD=900
+export const NEARD=230,SPAN=20/* the sharp shadow picture reaches this many metres to every side: 1024 dots over forty metres are four centimetres each */
 const cmp=()=>{const t=new THREE.DepthTexture(4,4,THREE.UnsignedIntType);t.compareFunction=THREE.LessEqualCompare;t.minFilter=t.magFilter=THREE.LinearFilter;return t}
 export const FAR={uFarDep:{value:null},uSunDep:{value:null},uFarM:{value:new THREE.Matrix4},uSunM:{value:new THREE.Matrix4},uN2F:{value:new THREE.Matrix4},uFarOn:{value:0},uJit:{value:0},uShQ:{value:1}}
 Object.assign(shared,FAR)
@@ -24,7 +24,7 @@ ${FARGL}
  #if NUM_DIR_LIGHT_SHADOWS > 0
  uniform highp sampler2DShadow uSunDep;uniform mat4 uN2F;uniform float uJit,uShQ;
  float getShadow(sampler2D shadowMap,vec2 shadowMapSize,float shadowIntensity,float shadowBias,float shadowRadius,vec4 shadowCoord){vec3 c=shadowCoord.xyz/shadowCoord.w;vec2 e=abs(c.xy-.5);float s=1.,k=smoothstep(.5,.45,max(e.x,e.y));
-  if(k>0.&&c.z<1.){float t=1./shadowMapSize.x,j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit*5.588238,vec2(.06711056,.00583715))))*6.2831853,zb=0.,nb=0.;float TW=52./shadowMapSize.x,RM=24.*shadowMapSize.x/3072.;
+  if(k>0.&&c.z<1.){float t=1./shadowMapSize.x,j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit*5.588238,vec2(.06711056,.00583715))))*6.2831853,zb=0.,nb=0.;float TW=${(SPAN*2).toFixed(1)}/shadowMapSize.x,RM=.40/TW;
    for(int i=0;i<6;i++){if(uShQ<.5)break;float r=(float(i)+.6)/6.*RM,a=j+float(i)*2.39996;float z=unpackRGBAToDepth(textureLod(shadowMap,c.xy+vec2(cos(a),sin(a))*r*t,0.));if(z<c.z-(.03+r*TW*.45)/${NEARD}.){zb+=z;nb+=1.;}}
    if(nb>0.){float r=clamp((c.z-zb/nb)*${NEARD}.*.020/TW,1.25,RM);s=0.;for(int i=0;i<8;i++){float q=sqrt((float(i)+.5)/8.)*r,a=j+float(i)*2.39996;s+=textureLod(uSunDep,vec3(c.xy+vec2(cos(a),sin(a))*q*t,c.z-(.006+q*TW*.42)/${NEARD}.),0.);}s*=.125;}else if(uShQ<.5){s=0.;for(int i=0;i<4;i++){float a=j+float(i)*1.5708;s+=.25*textureLod(uSunDep,vec3(c.xy+vec2(cos(a),sin(a))*1.6*t,c.z-.045/${NEARD}.),0.);}}else s=textureLod(uSunDep,vec3(c.xy,c.z-.006/${NEARD}.),0.);
    s=mix(1.,s,k);}
@@ -58,7 +58,7 @@ export function makeLight(G){
  {const n=sun.shadow.mapSize.x,d=cmp();sun.shadow.map=new THREE.WebGLRenderTarget(n,n,{...near,depthTexture:d});d.image.width=d.image.height=n;FAR.uSunDep.value=d;FAR.uSunM.value=sun.shadow.matrix}
  // ---- trees between him and the sun throw their shadow even when they stand behind the camera; the lighter model is enough for that
  const CAP=420,hid=new THREE.MeshBasicMaterial({colorWrite:false,depthWrite:false}),dep=m=>new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking,...(m?{map:m,alphaTest:.45,side:THREE.DoubleSide}:{})}),pool=(g,map)=>{const m=new THREE.InstancedMesh(g,hid,CAP);m.n=0;m.count=1;m.castShadow=true;m.frustumCulled=false;m.customDepthMaterial=dep(map);m.onBeforeShadow=()=>{m.count=m.n};m.onBeforeRender=()=>{m.count=0};m.userData.keep=true;scene.add(m);return m},P=KIND.map(q=>[pool(q.w1),pool(q.l1,q.map)])
- const at=V(1e9),lastD=V(),ax=V(),ay=V(),p=V(),m4=new THREE.Matrix4,qt=new THREE.Quaternion,Y=V(0,1),pos=V(),siz=V(),R=26
+ const at=V(1e9),lastD=V(),ax=V(),ay=V(),p=V(),m4=new THREE.Matrix4,qt=new THREE.Quaternion,Y=V(0,1),pos=V(),siz=V(),R=SPAN
  const casters=()=>{const t=sun.target.position,d=U.sunDir.value;if(at.distanceTo(t)<2&&lastD.distanceTo(d)<.004)return;at.copy(t);lastD.copy(d);ax.set(d.z,0,-d.x).normalize();ay.crossVectors(d,ax);for(const k of P)k[0].n=k[1].n=0;const reach=Math.min(150,R*1.5+20/Math.max(d.y,.1)+16);
   around(t.x,t.z,reach,(i,o)=>{if(!(A[o+3]>0))return;const K=KIND[A[o+6]],q=P[A[o+6]],s=A[o+3],r=K.rad*s*A[o+4]+.5,h=K.top*s;p.set(A[o]-t.x,A[o+1]-t.y,A[o+2]-t.z);const a=p.dot(ax),b=p.dot(ay);if(Math.abs(a)>R+r||b-r*Math.abs(d.y)>R||b+h*ay.y+r*Math.abs(d.y)<-R)return;if(q[0].n>=CAP)return;const e=s*A[o+4];m4.compose(pos.set(A[o],A[o+1],A[o+2]),qt.setFromAxisAngle(Y,A[o+5]),siz.set(e,s,e));for(const m of q)m4.toArray(m.instanceMatrix.array,m.n*16);q[0].n=++q[1].n})
   for(const k of P)for(const m of k){m.visible=m.n>0;if(m.n){m.instanceMatrix.clearUpdateRanges();m.instanceMatrix.addUpdateRange(0,m.n*16);m.instanceMatrix.needsUpdate=true}}}

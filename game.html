@@ -26,12 +26,12 @@
 <div id="touch" hidden></div>
 <div id="fade"></div>
 <div id="menu" hidden></div>
-<div id="load"><div class="in"><h1>Heron Field</h1><p>A country about four kilometres across, to walk, ride and swim through. There is no fighting: look for flower fields, hot springs, shrines and people who could use a hand.</p><div class="track"><i id="bar"></i></div><div class="row"><span id="what">Fetching the world</span><span id="pct">0%</span></div></div></div>
+<div id="load"><div class="in"><h1>Heron Field</h1><p>A country about four kilometres across, to walk, ride and swim through. There is no fighting: look for flower fields, hot springs, shrines and people who could use a hand.</p><div class="track"><i id="bar"></i></div><div class="row"><span id="what">Fetching the world</span><span id="pct">0%</span></div><span id="item" aria-hidden="true"></span></div></div>
 <script>
 // If a file or the graphics library cannot load, say so instead of leaving the bar standing still.
 for (const type of ['error', 'unhandledrejection']) addEventListener(type, e => {
   const what = document.getElementById('what')
-  if (what) what.textContent = 'Something did not load. Reload the page to try again.'
+  if (what) what.textContent = (/^\[/.test(what.textContent) ? what.textContent + ' stopped. ' : 'Something did not load. ') + 'Reload the page to try again.'
   ;(window.ERR ||= []).push(String(e.reason?.stack || e.error?.stack || e.message || e.type))
 }, true)
 </script>

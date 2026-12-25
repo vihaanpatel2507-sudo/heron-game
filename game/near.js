@@ -4,7 +4,7 @@ import {tex} from '../js/kit.js'
 import {CARE} from './care.js'
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 // a picture that can already be used in a material but is only fetched when load() is called
-export const later=(path,o={})=>{const t=new THREE.Texture;t.colorSpace=o.srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.load=async G=>{t.copy(await tex(path,o));t.needsUpdate=true;if(G?.ready){/* handed to the chip now, on its own, and not in the moment it is first seen */G.renderer.initTexture(t);await wait(40)}};return t}
+export const later=(path,o={})=>{const t=new THREE.Texture;t.colorSpace=o.srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.load=async G=>{const w=await tex(path,o);t.copy(w);t.name=path;t.version++;if(G?.ready){/* handed to the chip now, on its own, and not in the moment it is first seen */G.renderer.initTexture(t);await wait(40)}};return t}
 // Every part has a name, a way to tell how far away it is, from how near it is wanted (r), from how near it can be seen (seen), and a
 // way to load it.
 export function makeNear(G){const L=[];let t=0,calm=0,busy=0,all;const whole=new Promise(r=>all=r)

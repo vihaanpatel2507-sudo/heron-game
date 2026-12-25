@@ -20,16 +20,19 @@ export function test(gl){const T=[];try{const N=1536,sh=(t,s)=>{const o=gl.creat
   for(let i=0,all=0;i<14&&all<70;i++){const s=performance.now();gl.drawArrays(gl.TRIANGLES,0,3);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const d=performance.now()-s;all+=d;if(i)T.push(d)}
   gl.useProgram(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);gl.deleteFramebuffer(f);gl.deleteTexture(t);gl.deleteProgram(p);gl.deleteShader(a);gl.deleteShader(b)}catch{}return T.length?Math.min(...T):0}
 // ---- how careful to be, from 0 (a strong computer) to 3 (it was cut off again and again)
-export const CARE={n:0,best:2,ms:0,ground:1024,shadow:3072,portion:1.6e6}
+export const CARE={n:0,best:2,ms:0,ground:1024,shadow:1024,portion:6e5}
 const PHONE=/Android|iPhone|iPad|iPod|Mobile/i.test(UA)||/Mac/.test(UA)&&navigator.maxTouchPoints>1
-export function decide(gl,weak){const hurt=crashes(),ram=navigator.deviceMemory||8,ms=CARE.ms=test(gl),slow=ms>8,q=new URLSearchParams(location.search);/* Windows shows what it can carry before it is given everything */const first=/Windows/.test(UA)&&!trusted();let n=weak||slow||ram<=4||hurt||first?1:0;if(PHONE||ms>40||ram<=2||hurt>1)n=2;if(hurt>2)n=3;if(q.has('care'))n=Math.max(0,Math.min(3,+q.get('care')||0))
- Object.assign(CARE,{n,best:hurt>2?10:hurt>1?8:hurt||weak||slow||PHONE?5:first?3:2,ground:[1024,1024,512,512][n],shadow:[3072,2048,1536,1024][n],portion:[1.6e6,1e6,6e5,3e5][n]});images(n);return CARE}
-// ---- pictures: only a few are unpacked at the same time, and large ones are made smaller where memory is short
+export function decide(gl,weak){const hurt=crashes(),ram=navigator.deviceMemory||8,ms=CARE.ms=test(gl),slow=ms>8,q=new URLSearchParams(location.search);/* Windows shows what it can carry before it is given everything */const first=/Windows/.test(UA)&&!trusted();let n=weak||slow||ram<=4||first?1:0;if(PHONE||ms>40||ram<=2)n=2;n=Math.min(3,n+hurt)/* every interruption of the last day makes it one step more careful */;if(q.has('care'))n=Math.max(0,Math.min(3,+q.get('care')||0))
+ Object.assign(CARE,{n,best:hurt>2?10:hurt>1?8:hurt||weak||slow||PHONE?5:first?3:2,ground:[1024,1024,512,512][n],shadow:[1024,1024,1024,512][n],portion:[6e5,3e5,1.5e5,8e4][n]});images(n);return CARE}
+// ---- pictures: only a few are unpacked at the same time, and none is larger than the chip of a small laptop can hold many of. A sky or
+// one picture for a whole body may have 2048 dots, everything else 1024, and less than that where memory is short
+const LIMIT=[[/_r\.jpg$/,1024,512,512,256],[/hero_|people_/,2048,1536,1024,512],[/horse_d/,2048,1024,1024,512],[/^data\/sky/,2048,2048,1024,1024],[/./,1024,1024,512,512]]/* how rough a thing is needs the fewest dots of all */
+export const limitOf=name=>LIMIT.find(l=>l[0].test(name))[1+CARE.n]
 const images=n=>{const make=globalThis.createImageBitmap,most=[8,4,2,1][n],line=[];let busy=0;const turn=()=>busy<most?(busy++,Promise.resolve()):new Promise(r=>line.push(r)),done=()=>{const r=line.shift();r?r():busy--}
- globalThis.createImageBitmap=async(src,...a)=>{await turn();try{const im=await make(src,...a);if(!n||!(im instanceof ImageBitmap))return im;const w=im.width,h=im.height,side=Math.max(w,h),sky=side>h*2.2,by=sky?(n>1&&side>2048?2:1):side>=1536?[1,2,4,4][n]:side>=1024?[1,1,2,2][n]:1;if(by===1)return im
-  const o=typeof a.at(-1)==='object'?a.at(-1):{};try{const s=await make(im,{...o,imageOrientation:'none',resizeWidth:Math.round(w/by),resizeHeight:Math.round(h/by),resizeQuality:'high'});im.close();return s}catch{return im}}finally{done()}}}
+ globalThis.createImageBitmap=async(src,...a)=>{await turn();try{const im=await make(src,...a),o=typeof a.at(-1)==='object'?a.at(-1):{};if(!o.name/* not for the chip: a page of the map, or a sheet that is cut up first */||!(im instanceof ImageBitmap))return im;const w=im.width,h=im.height,by=limitOf(o.name)/Math.max(w,h);if(by>=1)return im
+  try{const s=await make(im,{...o,imageOrientation:'none',resizeWidth:Math.round(w*by),resizeHeight:Math.round(h*by),resizeQuality:'high'});im.close();return s}catch{return im}}finally{done()}}}
 // ---- once a picture is with the chip, the computer's own copy of it (four hundred megabytes in all) is given back
 const sent=new Set;let open=false;const shut=()=>{for(const i of sent)i.close();sent.clear()}
-export const watch=gl=>{for(const k of['texImage2D','texSubImage2D']){const f=gl[k];gl[k]=function(...a){const r=f.apply(this,a),s=a[a.length-1];if(s instanceof ImageBitmap){sent.add(s);if(open)setTimeout(shut,2000)}return r}}},tidy=()=>{open=true;shut()}
+export const watch=gl=>{for(const k of['texImage2D','texSubImage2D']){const f=gl[k];gl[k]=function(...a){const r=f.apply(this,a),s=a[a.length-1];if(s instanceof ImageBitmap){sent.add(s);if(open)setTimeout(shut,2000)}return r}}},tidy=()=>{open=true;shut()},give=shut
 // ---- pictures the chip still has to draw. When too many are waiting, the next one waits too, instead of piling up until Windows steps in
 export const makeQueue=gl=>{const q=[];return{full(max){while(q.length&&gl.clientWaitSync(q[0],0,0)!==gl.TIMEOUT_EXPIRED)gl.deleteSync(q.shift());return q.length>=max},add(){const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(f)q.push(f);gl.flush()}}}
