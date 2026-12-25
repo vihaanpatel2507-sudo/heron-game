@@ -1,0 +1,12 @@
+# Only the open-world game goes on the website. Everything here stays out of it.
+/index.html
+/shoot.html
+/Heron Field.html
+/chat-background
+/extras
+/pictures
+/start.py
+/READ ME.txt
+/*.command
+/*.bat
+/README.md
