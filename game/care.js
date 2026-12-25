@@ -1,0 +1,30 @@
+// What this computer can carry. Browsers do not tell how much graphics memory there is, and a phone ends a page that takes too much
+// without a word. So: a short test of the chip before anything is loaded, pictures no larger than fit, never much work waiting for the
+// chip at once, and a memory of runs that ended badly, so that the next one asks for less.
+const KEY='heron-field-chip',RUN='heron-field-run',DAY=864e5,UA=navigator.userAgent
+const read=()=>{try{const l=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(l)?l.filter(t=>Date.now()-t<DAY):[]}catch{return[]}}
+export const crashes=()=>read().length,noteCrash=()=>{try{localStorage.setItem(KEY,JSON.stringify([...read(),Date.now()].slice(-6)))}catch{}}
+// ---- the page leaves a mark while it runs and takes it away when it is left in the ordinary way: a mark still there means it was cut off
+let stage='';const put=()=>{try{stage&&!document.hidden?sessionStorage.setItem(RUN,stage):sessionStorage.removeItem(RUN)}catch{}}
+export const died=(()=>{try{const s=sessionStorage.getItem(RUN)||'';sessionStorage.removeItem(RUN);if(s)noteCrash();return s}catch{return''}})(),mark=s=>{stage=s;put()}
+document.addEventListener('visibilitychange',put);addEventListener('pageshow',put);addEventListener('pagehide',()=>{try{sessionStorage.removeItem(RUN)}catch{}})
+// ---- the test: a little arithmetic on many dots, a few times over. Milliseconds for one round; a strong chip needs one or two
+export function test(gl){const T=[];try{const N=1536,sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;'+s);gl.compileShader(o);return o},p=gl.createProgram(),a=sh(gl.VERTEX_SHADER,'void main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}'),b=sh(gl.FRAGMENT_SHADER,'out vec4 c;void main(){vec4 v=fract(gl_FragCoord.xyxy*vec4(.013,.017,.019,.023));for(int i=0;i<96;i++){v=v.yzwx*v+vec4(.11,.23,.31,.17);v=v.zwxy*.5+v*.4;}c=v;}');gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p)
+  const t=gl.createTexture(),f=gl.createFramebuffer(),px=new Uint8Array(4);gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,N,N);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);gl.viewport(0,0,N,N);gl.useProgram(p)
+  // the first rounds are for waking the chip up; a very slow one is asked only twice
+  for(let i=0,all=0;i<14&&all<70;i++){const s=performance.now();gl.drawArrays(gl.TRIANGLES,0,3);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const d=performance.now()-s;all+=d;if(i)T.push(d)}
+  gl.useProgram(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindTexture(gl.TEXTURE_2D,null);gl.deleteFramebuffer(f);gl.deleteTexture(t);gl.deleteProgram(p);gl.deleteShader(a);gl.deleteShader(b)}catch{}return T.length?Math.min(...T):0}
+// ---- how careful to be, from 0 (a strong computer) to 3 (it was cut off again and again)
+export const CARE={n:0,best:2,ms:0,ground:1024,shadow:3072,portion:1.6e6}
+const PHONE=/Android|iPhone|iPad|iPod|Mobile/i.test(UA)||/Mac/.test(UA)&&navigator.maxTouchPoints>1
+export function decide(gl,weak){const hurt=crashes(),ram=navigator.deviceMemory||8,ms=CARE.ms=test(gl),slow=ms>8,q=new URLSearchParams(location.search);let n=weak||slow||ram<=4||hurt?1:0;if(PHONE||ms>40||ram<=2||hurt>1)n=2;if(hurt>2)n=3;if(q.has('care'))n=Math.max(0,Math.min(3,+q.get('care')||0))
+ Object.assign(CARE,{n,best:hurt>2?10:hurt>1?8:hurt||weak||slow||PHONE?5:2,ground:[1024,1024,512,512][n],shadow:[3072,2048,1536,1024][n],portion:[1.6e6,1e6,6e5,3e5][n]});images(n);return CARE}
+// ---- pictures: only a few are unpacked at the same time, and large ones are made smaller where memory is short
+const images=n=>{const make=globalThis.createImageBitmap,most=[8,4,2,1][n],line=[];let busy=0;const turn=()=>busy<most?(busy++,Promise.resolve()):new Promise(r=>line.push(r)),done=()=>{const r=line.shift();r?r():busy--}
+ globalThis.createImageBitmap=async(src,...a)=>{await turn();try{const im=await make(src,...a);if(!n||!(im instanceof ImageBitmap))return im;const w=im.width,h=im.height,side=Math.max(w,h),sky=side>h*2.2,by=sky?(n>1&&side>2048?2:1):side>=1536?[1,2,4,4][n]:side>=1024?[1,1,2,2][n]:1;if(by===1)return im
+  const o=typeof a.at(-1)==='object'?a.at(-1):{};try{const s=await make(im,{...o,imageOrientation:'none',resizeWidth:Math.round(w/by),resizeHeight:Math.round(h/by),resizeQuality:'high'});im.close();return s}catch{return im}}finally{done()}}}
+// ---- once a picture is with the chip, the computer's own copy of it (four hundred megabytes in all) is given back
+const sent=new Set;let open=false;const shut=()=>{for(const i of sent)i.close();sent.clear()}
+export const watch=gl=>{for(const k of['texImage2D','texSubImage2D']){const f=gl[k];gl[k]=function(...a){const r=f.apply(this,a),s=a[a.length-1];if(s instanceof ImageBitmap){sent.add(s);if(open)setTimeout(shut,2000)}return r}}},tidy=()=>{open=true;shut()}
+// ---- pictures the chip still has to draw. When too many are waiting, the next one waits too, instead of piling up until Windows steps in
+export const makeQueue=gl=>{const q=[];return{full(max){while(q.length&&gl.clientWaitSync(q[0],0,0)!==gl.TIMEOUT_EXPIRED)gl.deleteSync(q.shift());return q.length>=max},add(){const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);if(f)q.push(f);gl.flush()}}}

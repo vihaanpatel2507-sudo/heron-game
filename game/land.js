@@ -1,5 +1,6 @@
 // The open country: the same ten kilometres as the scene, but detailed wherever you go.
 // One height formula lives twice, here for the game's logic and in GLSL for the graphics card, so feet and ground agree.
+import {CARE} from './care.js'
 import * as THREE from 'three'
 import {byHand} from './compat.js'
 import {raw,json,fit,U,shared,AIR,rng,clamp,mix,smooth} from '../js/kit.js'
@@ -7,7 +8,7 @@ import {NOISE,NOISET,bakeNoise} from '../js/land.js'
 import {FAR,FARGL} from './light.js'
 const unzip=async b=>{const u=new Uint8Array(b);if(u[0]!==0x1f||u[1]!==0x8b)return b;return new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 // Several photographs in one texture, so the ground needs only one slot for all of them.
-async function layers(names,srgb){const S=1024,out=new Uint8Array(S*S*4*names.length),cv=new OffscreenCanvas(S,S),c=cv.getContext('2d',{willReadFrequently:true});await Promise.all(names.map(async(n,i)=>{const im=await createImageBitmap(new Blob([await raw(`data/tex/${n}.jpg`)],{type:'image/jpeg'}),{colorSpaceConversion:'none'});c.drawImage(im,0,0,S,S);out.set(c.getImageData(0,0,S,S).data,i*S*S*4)}));const t=new THREE.DataArrayTexture(out,S,S,names.length);t.format=THREE.RGBAFormat;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;return t}
+async function layers(names,srgb){const S=CARE.ground,out=new Uint8Array(S*S*4*names.length),cv=new OffscreenCanvas(S,S),c=cv.getContext('2d',{willReadFrequently:true});await Promise.all(names.map(async(n,i)=>{const im=await createImageBitmap(new Blob([await raw(`data/tex/${n}.jpg`)],{type:'image/jpeg'}),{colorSpaceConversion:'none'});c.drawImage(im,0,0,S,S);out.set(c.getImageData(0,0,S,S).data,i*S*S*4)}));const t=new THREE.DataArrayTexture(out,S,S,names.length);t.format=THREE.RGBAFormat;t.colorSpace=srgb?THREE.SRGBColorSpace:THREE.NoColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.minFilter=THREE.LinearMipmapLinearFilter;t.magFilter=THREE.LinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.onUpdate=()=>{t.image.data=null;t.onUpdate=null}/* the chip has it now */;t.needsUpdate=true;return t}
 export const WIN=280,MID=1120
 export async function makeLand(renderer,scene){
  U.noise.value=bakeNoise(renderer)

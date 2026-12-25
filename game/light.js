@@ -24,9 +24,9 @@ ${FARGL}
  #if NUM_DIR_LIGHT_SHADOWS > 0
  uniform highp sampler2DShadow uSunDep;uniform mat4 uN2F;uniform float uJit,uShQ;
  float getShadow(sampler2D shadowMap,vec2 shadowMapSize,float shadowIntensity,float shadowBias,float shadowRadius,vec4 shadowCoord){vec3 c=shadowCoord.xyz/shadowCoord.w;vec2 e=abs(c.xy-.5);float s=1.,k=smoothstep(.5,.45,max(e.x,e.y));
-  if(k>0.&&c.z<1.){float t=1./shadowMapSize.x,j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit*5.588238,vec2(.06711056,.00583715))))*6.2831853,zb=0.,nb=0.;const float TW=52./3072.;
-   for(int i=0;i<6;i++){if(uShQ<.5)break;float r=(float(i)+.6)/6.*24.,a=j+float(i)*2.39996;float z=unpackRGBAToDepth(textureLod(shadowMap,c.xy+vec2(cos(a),sin(a))*r*t,0.));if(z<c.z-(.03+r*TW*.45)/${NEARD}.){zb+=z;nb+=1.;}}
-   if(nb>0.){float r=clamp((c.z-zb/nb)*${NEARD}.*.020/TW,1.25,24.);s=0.;for(int i=0;i<8;i++){float q=sqrt((float(i)+.5)/8.)*r,a=j+float(i)*2.39996;s+=textureLod(uSunDep,vec3(c.xy+vec2(cos(a),sin(a))*q*t,c.z-(.006+q*TW*.42)/${NEARD}.),0.);}s*=.125;}else if(uShQ<.5){s=0.;for(int i=0;i<4;i++){float a=j+float(i)*1.5708;s+=.25*textureLod(uSunDep,vec3(c.xy+vec2(cos(a),sin(a))*1.6*t,c.z-.045/${NEARD}.),0.);}}else s=textureLod(uSunDep,vec3(c.xy,c.z-.006/${NEARD}.),0.);
+  if(k>0.&&c.z<1.){float t=1./shadowMapSize.x,j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit*5.588238,vec2(.06711056,.00583715))))*6.2831853,zb=0.,nb=0.;float TW=52./shadowMapSize.x,RM=24.*shadowMapSize.x/3072.;
+   for(int i=0;i<6;i++){if(uShQ<.5)break;float r=(float(i)+.6)/6.*RM,a=j+float(i)*2.39996;float z=unpackRGBAToDepth(textureLod(shadowMap,c.xy+vec2(cos(a),sin(a))*r*t,0.));if(z<c.z-(.03+r*TW*.45)/${NEARD}.){zb+=z;nb+=1.;}}
+   if(nb>0.){float r=clamp((c.z-zb/nb)*${NEARD}.*.020/TW,1.25,RM);s=0.;for(int i=0;i<8;i++){float q=sqrt((float(i)+.5)/8.)*r,a=j+float(i)*2.39996;s+=textureLod(uSunDep,vec3(c.xy+vec2(cos(a),sin(a))*q*t,c.z-(.006+q*TW*.42)/${NEARD}.),0.);}s*=.125;}else if(uShQ<.5){s=0.;for(int i=0;i<4;i++){float a=j+float(i)*1.5708;s+=.25*textureLod(uSunDep,vec3(c.xy+vec2(cos(a),sin(a))*1.6*t,c.z-.045/${NEARD}.),0.);}}else s=textureLod(uSunDep,vec3(c.xy,c.z-.006/${NEARD}.),0.);
    s=mix(1.,s,k);}
   #ifndef SUNMASK
   if(k<1.)s*=mix(farQ((uN2F*vec4(c,1.)).xyz),1.,k);

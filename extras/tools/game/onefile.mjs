@@ -27,7 +27,7 @@ const FETCH=`// The files of the world are in this page. Whatever the program as
  globalThis.emptyShelf=()=>{for(const e of shelf.values())e.remove();shelf.clear()}}
 `
 let html=read('game.html');const cut=(a,b)=>{if(!html.includes(a))throw Error('page: '+a);html=html.replace(a,()=>b)}
-cut('<link rel="stylesheet" href="game/game.css">','<style>\n'+read('game/game.css')+'</style>');html=html.replace(/<script type="importmap">.*?<\/script>\n?/s,'').replace(/data-bytes="\d+"/,`data-bytes="${bytes}"`)
+cut('<link rel="stylesheet" href="game/game.css">','<style>\n'+read('game/game.css')+'</style>');html=html.replace(/<script type="importmap">.*?<\/script>\n?/s,'')
 const i=js.indexOf('// ---- game/compat.js'),j=js.indexOf('// ----',i+10);js=js.slice(0,j)+FETCH+js.slice(j)
-cut('<script type="module" src="game/main.js"></script>',files+'<script type="module">\n'+js+'\nG.warm.finally(emptyShelf)\n</script>')
+cut('<script type="module" src="game/main.js"></script>',files+'<script type="module">\n'+js+'\nif(G.warm)Promise.all([G.warm,G.near.whole]).then(emptyShelf)/* a careful start fetches skies and places again and again, so it keeps the shelf */\n</script>')
 fs.writeFileSync(R('Heron Field.html'),html);console.log(order.length,'program files,',used.size,'data files,',(bytes/1e6).toFixed(1),'MB of world in a page of',(Buffer.byteLength(html)/1e6).toFixed(1),'MB')
