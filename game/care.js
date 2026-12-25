@@ -1,12 +1,17 @@
 // What this computer can carry. Browsers do not tell how much graphics memory there is, and a phone ends a page that takes too much
 // without a word. So: a short test of the chip before anything is loaded, pictures no larger than fit, never much work waiting for the
 // chip at once, and a memory of runs that ended badly, so that the next one asks for less.
-const KEY='heron-field-chip',RUN='heron-field-run',DAY=864e5,UA=navigator.userAgent
+const KEY='heron-field-chip',RUN='heron-field-run',LAST='heron-field-last',GOOD='heron-field-good',DAY=864e5,UA=navigator.userAgent
 const read=()=>{try{const l=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(l)?l.filter(t=>Date.now()-t<DAY):[]}catch{return[]}}
 export const crashes=()=>read().length,noteCrash=()=>{try{localStorage.setItem(KEY,JSON.stringify([...read(),Date.now()].slice(-6)))}catch{}}
+// ---- how far it got, in words: kept, so that the card can still say it after the page has been loaded anew
+let far=''
+export const note=s=>{far=s;put()},keep=s=>{try{localStorage.setItem(LAST,s.slice(0,900))}catch{}},last=()=>{try{return localStorage.getItem(LAST)||''}catch{return''}}
 // ---- the page leaves a mark while it runs and takes it away when it is left in the ordinary way: a mark still there means it was cut off
-let stage='';const put=()=>{try{stage&&!document.hidden?sessionStorage.setItem(RUN,stage):sessionStorage.removeItem(RUN)}catch{}}
-export const died=(()=>{try{const s=sessionStorage.getItem(RUN)||'';sessionStorage.removeItem(RUN);if(s)noteCrash();return s}catch{return''}})(),mark=s=>{stage=s;put()}
+let stage='';const put=()=>{try{stage&&!document.hidden?sessionStorage.setItem(RUN,stage+(far?', '+far:'')):sessionStorage.removeItem(RUN)}catch{}}
+export const died=(()=>{try{const s=sessionStorage.getItem(RUN)||'';sessionStorage.removeItem(RUN);if(s){noteCrash();keep('cut off while '+s)}return s}catch{return''}})(),mark=s=>{stage=s;put()}
+// two minutes of play without trouble: from then on this computer is trusted with the full picture
+export const wentWell=()=>{try{localStorage.setItem(GOOD,'1')}catch{}},trusted=()=>{try{return localStorage.getItem(GOOD)==='1'}catch{return false}}
 document.addEventListener('visibilitychange',put);addEventListener('pageshow',put);addEventListener('pagehide',()=>{try{sessionStorage.removeItem(RUN)}catch{}})
 // ---- the test: a little arithmetic on many dots, a few times over. Milliseconds for one round; a strong chip needs one or two
 export function test(gl){const T=[];try{const N=1536,sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,'#version 300 es\nprecision highp float;'+s);gl.compileShader(o);return o},p=gl.createProgram(),a=sh(gl.VERTEX_SHADER,'void main(){vec2 v=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(v*2.-1.,0.,1.);}'),b=sh(gl.FRAGMENT_SHADER,'out vec4 c;void main(){vec4 v=fract(gl_FragCoord.xyxy*vec4(.013,.017,.019,.023));for(int i=0;i<96;i++){v=v.yzwx*v+vec4(.11,.23,.31,.17);v=v.zwxy*.5+v*.4;}c=v;}');gl.attachShader(p,a);gl.attachShader(p,b);gl.linkProgram(p)
@@ -17,8 +22,8 @@ export function test(gl){const T=[];try{const N=1536,sh=(t,s)=>{const o=gl.creat
 // ---- how careful to be, from 0 (a strong computer) to 3 (it was cut off again and again)
 export const CARE={n:0,best:2,ms:0,ground:1024,shadow:3072,portion:1.6e6}
 const PHONE=/Android|iPhone|iPad|iPod|Mobile/i.test(UA)||/Mac/.test(UA)&&navigator.maxTouchPoints>1
-export function decide(gl,weak){const hurt=crashes(),ram=navigator.deviceMemory||8,ms=CARE.ms=test(gl),slow=ms>8,q=new URLSearchParams(location.search);let n=weak||slow||ram<=4||hurt?1:0;if(PHONE||ms>40||ram<=2||hurt>1)n=2;if(hurt>2)n=3;if(q.has('care'))n=Math.max(0,Math.min(3,+q.get('care')||0))
- Object.assign(CARE,{n,best:hurt>2?10:hurt>1?8:hurt||weak||slow||PHONE?5:2,ground:[1024,1024,512,512][n],shadow:[3072,2048,1536,1024][n],portion:[1.6e6,1e6,6e5,3e5][n]});images(n);return CARE}
+export function decide(gl,weak){const hurt=crashes(),ram=navigator.deviceMemory||8,ms=CARE.ms=test(gl),slow=ms>8,q=new URLSearchParams(location.search);/* Windows shows what it can carry before it is given everything */const first=/Windows/.test(UA)&&!trusted();let n=weak||slow||ram<=4||hurt||first?1:0;if(PHONE||ms>40||ram<=2||hurt>1)n=2;if(hurt>2)n=3;if(q.has('care'))n=Math.max(0,Math.min(3,+q.get('care')||0))
+ Object.assign(CARE,{n,best:hurt>2?10:hurt>1?8:hurt||weak||slow||PHONE?5:first?3:2,ground:[1024,1024,512,512][n],shadow:[3072,2048,1536,1024][n],portion:[1.6e6,1e6,6e5,3e5][n]});images(n);return CARE}
 // ---- pictures: only a few are unpacked at the same time, and large ones are made smaller where memory is short
 const images=n=>{const make=globalThis.createImageBitmap,most=[8,4,2,1][n],line=[];let busy=0;const turn=()=>busy<most?(busy++,Promise.resolve()):new Promise(r=>line.push(r)),done=()=>{const r=line.shift();r?r():busy--}
  globalThis.createImageBitmap=async(src,...a)=>{await turn();try{const im=await make(src,...a);if(!n||!(im instanceof ImageBitmap))return im;const w=im.width,h=im.height,side=Math.max(w,h),sky=side>h*2.2,by=sky?(n>1&&side>2048?2:1):side>=1536?[1,2,4,4][n]:side>=1024?[1,1,2,2][n]:1;if(by===1)return im

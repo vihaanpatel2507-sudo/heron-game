@@ -2,6 +2,7 @@
 import * as THREE from 'three'
 import {fit,tex,clamp,mix,smooth} from '../js/kit.js'
 import {loadBeast,outline,strap} from './beast.js'
+import {fuse} from './fuse.js'
 import {wrap} from './player.js'
 const V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),PI=Math.PI,X=V(1),Y=V(0,1),Z=V(0,0,1)
 export const SADDLES=[['red','Red lacquer',[92,20,13],[.3,.03,.02],''],['black','Black lacquer',[22,20,22],[.34,.19,.045],'Win the ride for the courier'],['white','Shell white',[172,164,148],[.10,.12,.22],'Catch 6 kinds of fish'],['green','Pine green',[26,52,36],[.42,.36,.22],'Get close to the deer']]
@@ -37,6 +38,7 @@ export async function makeSteed(G){
   // look around, and put the head down to graze when nobody needs him
   const gz=h.graze=ease(h.graze,h.mode==='stand'&&!h.on&&h.t>7&&(T*.05%1)<.62&&v<.1?1:0,1.6,dt||0),up=h.swim?.35:0;if(gz>.01||up){const b=['neck_01','neck_02','neck1','neck_04','neck2','neck_06'];b.forEach((n,i)=>rig.turn(n,X,gz*[.62,.44,.24,.13,.06,.06][i]+gz*.02*Math.sin(T*2.1+i)-up*.12));rig.turn('head',X,-gz*.42+gz*.05*Math.sin(T*5.2)+up*.4)}const nod=clamp(h.turn||0,-1,1)*.10+(h.on?0:.12*Math.sin(T*.37)*W.idle*(1-gz));for(const n of['neck_01','neck1','neck2'])rig.turn(n,Y,nod);for(const n of['tail1','tail3','tail_06'])rig.turn(n,Y,.10*Math.sin(T*1.3+1)*W.idle)
   const d=G.camera.position.distanceTo(root.position);rig.lods[0].visible=d<26;rig.lods[1].visible=d>=26;for(const [n,s] of sets){rig.frame(n,s.matrix);s.matrixWorldNeedsUpdate=true;s.visible=d<130}}
+ for(const [,s] of sets)fuse(s)
  // ---- rider
  const seatP=V(),legPole=V();me.seat=(tm,dt)=>{const m=smooth(0,1,h.mount),v=h.speed,run=h.W.run,tr=h.W.canter,hipL=K.pos('Hips',V());rig.at(SP,SAD,seatP);const up=V(0,1,0).applyQuaternion(root.quaternion);seatP.addScaledVector(up,.150+run*.045);const post=.028*tr*Math.max(0,Math.sin(h.ph*4*PI));seatP.addScaledVector(up,post)
   const q=root.quaternion,qs=q0.copy(q),rp0=p0.copy(hipL).applyQuaternion(qs).negate().add(seatP);if(m<1){const a=h.from,t=h.mount,lift=Math.sin(PI*Math.min(1,t*1.1))*.24;p1.set(a.x,a.y,a.z);const side=smooth(.28,.95,t),rise=smooth(0,.62,t);hero.root.position.set(mix(p1.x,rp0.x,side),mix(p1.y,rp0.y,rise)+lift*smooth(.2,.6,t),mix(p1.z,rp0.z,side));hero.root.quaternion.setFromAxisAngle(Y,a.h+wrap(h.h-a.h)*smooth(.1,.8,t)).slerp(qs,smooth(.5,1,t))}else{hero.root.position.copy(rp0);hero.root.quaternion.copy(qs)}K.settle()

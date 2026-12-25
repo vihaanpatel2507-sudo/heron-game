@@ -37,6 +37,7 @@ Keys (press K in the game for all of them, with a picture of the keyboard)
   H        call the horse                     G      ask the wind the way
   M        map           J      journal       K      keys              Esc    menu and settings
   C        slow walk     V      view near/far Q      hide the signs for a photo
+  `        performance display (above Tab): pictures per second, frame time, draw calls, resolution
 The arrow keys work like W A S D. On the K page you can press any key to see that it arrives.
 A game controller works too, and so does a touch screen.
 

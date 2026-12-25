@@ -13,7 +13,7 @@ export class Motion{
   const h=mask?w*(this.hm??1)*0:w;if(h){const p=c.p,b=i*3;this.p.x+=(p[b]+(p[b+3]-p[b])*t)*h;this.p.y+=(p[b+1]+(p[b+4]-p[b+1])*t)*h;this.p.z+=(p[b+2]+(p[b+5]-p[b+2])*t)*h;this.w+=h}return this}
  // the pose the joints hold right now, mixed in
  now(w,mask){if(w<=.0005)return this;const a=this.a;this.nodes.forEach((b,k)=>{const q=b.quaternion,e=k*4;let g=w*(mask?mask[k]:1);if(a[e]*q.x+a[e+1]*q.y+a[e+2]*q.z+a[e+3]*q.w<0)g=-g;a[e]+=q.x*g;a[e+1]+=q.y*g;a[e+2]+=q.z*g;a[e+3]+=q.w*g});if(!mask){const h=this.hips.position,o=this.at;this.p.x+=(h.x-o.x)*.01*w;this.p.y+=(h.y-o.y)*.01*w;this.p.z+=(h.z-o.z)*.01*w;this.w+=w}return this}
- apply(){const a=this.a;this.nodes.forEach((b,k)=>{const e=k*4,m=Math.hypot(a[e],a[e+1],a[e+2],a[e+3]);if(m>1e-6)b.quaternion.set(a[e]/m,a[e+1]/m,a[e+2]/m,a[e+3]/m)});const w=this.w||1,o=this.at;this.hips.position.set(o.x+this.p.x/w*100,o.y+this.p.y/w*100,o.z+this.p.z/w*100)}
+ apply(){const a=this.a,N=this.nodes;for(let k=0;k<N.length;k++){const e=k*4,x=a[e],y=a[e+1],z=a[e+2],v=a[e+3],m=Math.sqrt(x*x+y*y+z*z+v*v);if(m>1e-6)N[k].quaternion.set(x/m,y/m,z/m,v/m)}const w=this.w||1,o=this.at;this.hips.position.set(o.x+this.p.x/w*100,o.y+this.p.y/w*100,o.z+this.p.z/w*100)}
  mask(re){return Float32Array.from(this.nodes,b=>re.test(b.name)?1:0)}
 }
 // How far each gait carries a person, and where in the clip the left foot is furthest forward.
