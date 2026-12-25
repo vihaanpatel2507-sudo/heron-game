@@ -1,7 +1,8 @@
 // What this computer can carry. Browsers do not tell how much graphics memory there is, and a phone ends a page that takes too much
 // without a word. So: a short test of the chip before anything is loaded, pictures no larger than fit, never much work waiting for the
 // chip at once, and a memory of runs that ended badly, so that the next one asks for less.
-const KEY='heron-field-chip',RUN='heron-field-run',LAST='heron-field-last',GOOD='heron-field-good',DAY=864e5,UA=navigator.userAgent
+import {count as eased} from './parts.js'
+const KEY='heron-field-chip-6'/* a new version of the game starts without the old one's bad memories */,RUN='heron-field-run',LAST='heron-field-last',GOOD='heron-field-good',DAY=864e5,UA=navigator.userAgent
 const read=()=>{try{const l=JSON.parse(localStorage.getItem(KEY)||'[]');return Array.isArray(l)?l.filter(t=>Date.now()-t<DAY):[]}catch{return[]}}
 export const crashes=()=>read().length,noteCrash=()=>{try{localStorage.setItem(KEY,JSON.stringify([...read(),Date.now()].slice(-6)))}catch{}}
 // ---- how far it got, in words: kept, so that the card can still say it after the page has been loaded anew
@@ -22,7 +23,7 @@ export function test(gl){const T=[];try{const N=1536,sh=(t,s)=>{const o=gl.creat
 // ---- how careful to be, from 0 (a strong computer) to 3 (it was cut off again and again)
 export const CARE={n:0,best:2,ms:0,ground:1024,shadow:1024,portion:6e5}
 const PHONE=/Android|iPhone|iPad|iPod|Mobile/i.test(UA)||/Mac/.test(UA)&&navigator.maxTouchPoints>1
-export function decide(gl,weak){const hurt=crashes(),ram=navigator.deviceMemory||8,ms=CARE.ms=test(gl),slow=ms>8,q=new URLSearchParams(location.search);/* Windows shows what it can carry before it is given everything */const first=/Windows/.test(UA)&&!trusted();let n=weak||slow||ram<=4||first?1:0;if(PHONE||ms>40||ram<=2)n=2;n=Math.min(3,n+hurt)/* every interruption of the last day makes it one step more careful */;if(q.has('care'))n=Math.max(0,Math.min(3,+q.get('care')||0))
+export function decide(gl,weak){const hurt=Math.max(0,crashes()-eased())/* an interruption that one certain thing was to blame for is dealt with there, and costs the rest of the picture nothing */,ram=navigator.deviceMemory||8,ms=CARE.ms=test(gl),slow=ms>8,q=new URLSearchParams(location.search);/* Windows shows what it can carry before it is given everything */const first=/Windows/.test(UA)&&!trusted();let n=weak||slow||ram<=4||first?1:0;if(PHONE||ms>40||ram<=2)n=2;n=Math.min(3,n+hurt)/* every interruption of the last day makes it one step more careful */;if(q.has('care'))n=Math.max(0,Math.min(3,+q.get('care')||0))
  Object.assign(CARE,{n,best:hurt>2?10:hurt>1?8:hurt||weak||slow||PHONE?5:first?3:2,ground:[1024,1024,512,512][n],shadow:[1024,1024,1024,512][n],portion:[6e5,3e5,1.5e5,8e4][n]});images(n);return CARE}
 // ---- pictures: only a few are unpacked at the same time, and none is larger than the chip of a small laptop can hold many of. A sky or
 // one picture for a whole body may have 2048 dots, everything else 1024, and less than that where memory is short
