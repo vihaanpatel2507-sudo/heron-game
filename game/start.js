@@ -32,7 +32,7 @@ const chan=new MessageChannel,line=[];chan.port1.onmessage=()=>line.shift()?.();
 const screen=()=>new Promise(r=>{let d=0;const go=()=>{if(!d){d=1;clearTimeout(t);r()}};const t=setTimeout(go,document.hidden?1:120);if(document.hidden)soon(go);else requestAnimationFrame(go)})
 export function makePace(gl,gone=()=>false){let many=1,count=0,from=now();const most=()=>[12,4,2,1][CARE.n]
  // the chip has finished everything it was given
- const rest=()=>new Promise(r=>{if(gone())return r();const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t=now();gl.flush();const look=()=>{if(!f||gone()||now()-t>8000||gl.clientWaitSync(f,0,0)!==gl.TIMEOUT_EXPIRED){if(f)gl.deleteSync(f);r()}else document.hidden?soon(look):setTimeout(look,1)};soon(look)})
+ const rest=(keen=false/* ask without a break: for measuring */)=>new Promise(r=>{if(gone())return r();const f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t=now();gl.flush();const look=()=>{if(!f||gone()||now()-t>8000||gl.clientWaitSync(f,0,0)!==gl.TIMEOUT_EXPIRED){if(f)gl.deleteSync(f);r()}else document.hidden||keen?soon(look):setTimeout(look,1)};soon(look)})
  const pace=async(all=false,weight=1)=>{if(gone())return new Promise(()=>{})/* the chip is gone and the card is up: nothing more is begun */;count+=weight;if(!all&&count<many&&now()-from<10)return 0
   const t=now();await rest();const ms=now()-from,wait=now()-t;if(wait>START.worst){START.worst=wait;START.of=START.at()}many=ms>24?Math.max(1,many>>1):ms<9?Math.min(most(),many*2):many;await screen();count=0;from=now();return ms}
  pace.rest=rest;pace.begin=()=>{count=0;from=now()};return pace}

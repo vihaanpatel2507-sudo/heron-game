@@ -2,7 +2,7 @@
 // is remembered. The next time it is drawn in the plainest way there is, and if even that is too much, it is left out: the game starts, and
 // only that one thing looks simpler. A new version of the game tries everything again.
 import * as THREE from 'three'
-const KEY='heron-field-parts',NOW='heron-field-part',VERSION='6'
+const KEY='heron-field-parts',NOW='heron-field-part',VERSION='7'
 const read=()=>{try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');return d.v===VERSION&&d.parts||{}}catch{return{}}},parts=read()
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:VERSION,parts}))}catch{}}
 export const level=name=>parts[name]||0,count=()=>Object.values(parts).reduce((a,b)=>a+b,0),simpler=()=>Object.entries(parts).map(([n,l])=>n+(l>1?' (left out)':' (plain)')).join(', ')

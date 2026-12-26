@@ -11,7 +11,11 @@ export const FARGL=`
 #ifndef FARSH
 #define FARSH
 uniform highp sampler2DShadow uFarDep;uniform mat4 uFarM,uSunM;uniform float uFarOn;
+#ifdef LITE
+float farQ(vec3 q){vec2 e=abs(q.xy-.5);float s=textureLod(uFarDep,vec3(clamp(q.xy,0.,1.),q.z-.0008),0.);return mix(1.,mix(s,1.,smoothstep(.43,.498,max(e.x,e.y))),step(.5,uFarOn));}
+#else
 float farQ(vec3 q){vec2 e=abs(q.xy-.5);float m=max(e.x,e.y);if(m>.498||uFarOn<.5)return 1.;q.z-=.00055;const float t=1.15/${FN}.;float s=textureLod(uFarDep,vec3(q.xy+vec2(-t,-.4*t),q.z),0.)+textureLod(uFarDep,vec3(q.xy+vec2(.4*t,-t),q.z),0.)+textureLod(uFarDep,vec3(q.xy+vec2(t,.4*t),q.z),0.)+textureLod(uFarDep,vec3(q.xy+vec2(-.4*t,t),q.z),0.);return mix(s*.25,1.,smoothstep(.43,.498,m));}
+#endif
 float farAt(vec3 w){return farQ((uFarM*vec4(w,1.)).xyz);}
 float farAt1(vec3 w){vec3 q=(uFarM*vec4(w,1.)).xyz;vec2 e=abs(q.xy-.5);if(max(e.x,e.y)>.498||uFarOn<.5)return 1.;return textureLod(uFarDep,vec3(q.xy,q.z-.0003),0.);}
 float sunIn(vec3 w){vec2 e=abs((uSunM*vec4(w,1.)).xy-.5);return smoothstep(.5,.45,max(e.x,e.y));}
@@ -23,6 +27,15 @@ float farSun(vec3 w){float k=sunIn(w);return k>.999?1.:mix(farAt(w),1.,k);}
 ${FARGL}
  #if NUM_DIR_LIGHT_SHADOWS > 0
  uniform highp sampler2DShadow uSunDep;uniform mat4 uN2F;uniform float uJit,uShQ;
+ #ifdef LITE
+ // four looks at the shadow picture, written out one by one: the Windows translator unrolls loops that read pictures, again for every surface
+ float getShadow(sampler2D shadowMap,vec2 shadowMapSize,float shadowIntensity,float shadowBias,float shadowRadius,vec4 shadowCoord){vec3 c=shadowCoord.xyz/shadowCoord.w;vec2 e=abs(c.xy-.5);float k=smoothstep(.5,.45,max(e.x,e.y))*step(c.z,1.),a=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit*5.588238,vec2(.06711056,.00583715))))*6.2831853,z=c.z-.045/${NEARD}.;vec2 o=vec2(cos(a),sin(a))*1.25/shadowMapSize.x,r=vec2(-o.y,o.x);
+  float s=mix(1.,.25*(textureLod(uSunDep,vec3(c.xy+o,z),0.)+textureLod(uSunDep,vec3(c.xy-o,z),0.)+textureLod(uSunDep,vec3(c.xy+r,z),0.)+textureLod(uSunDep,vec3(c.xy-r,z),0.)),k);
+  #ifndef SUNMASK
+  s*=mix(farQ((uN2F*vec4(c,1.)).xyz),1.,k);
+  #endif
+  return s;}
+ #else
  float getShadow(sampler2D shadowMap,vec2 shadowMapSize,float shadowIntensity,float shadowBias,float shadowRadius,vec4 shadowCoord){vec3 c=shadowCoord.xyz/shadowCoord.w;vec2 e=abs(c.xy-.5);float s=1.,k=smoothstep(.5,.45,max(e.x,e.y));
   if(k>0.&&c.z<1.){float t=1./shadowMapSize.x,j=fract(52.9829189*fract(dot(gl_FragCoord.xy+uJit*5.588238,vec2(.06711056,.00583715))))*6.2831853,zb=0.,nb=0.;float TW=${(SPAN*2).toFixed(1)}/shadowMapSize.x,RM=.40/TW;
    for(int i=0;i<6;i++){if(uShQ<.5)break;float r=(float(i)+.6)/6.*RM,a=j+float(i)*2.39996;float z=unpackRGBAToDepth(textureLod(shadowMap,c.xy+vec2(cos(a),sin(a))*r*t,0.));if(z<c.z-(.03+r*TW*.45)/${NEARD}.){zb+=z;nb+=1.;}}
@@ -33,8 +46,27 @@ ${FARGL}
   #endif
   return s;}
  #endif
+ #endif
 `+s.slice(b)
  if(a<0||b<0)console.error('shadow patch')}
+// ---- the mirrored sky every lit surface looks at. The same as three.js does it, but without a jump around the reading of the picture, and with
+// the size said outright: a reading that has to work out its size by itself may not stand behind a jump in Direct3D, so everything around it
+// is worked out for every dot, in every one of the forty programs. In the light version one size is taken instead of a blend of two
+{const s=C.cube_uv_reflection_fragment,a=s.indexOf('float getFace('),b=s.indexOf('#define cubeUV_r0'),c=s.indexOf('vec4 textureCubeUV(');if(a<0||b<0||c<0)console.error('sky patch');else C.cube_uv_reflection_fragment=s.slice(0,a)+`
+ vec3 bilinearCubeUV(sampler2D envMap,vec3 d,float mipInt){vec3 a=abs(d);bool X=a.x>a.z&&a.x>a.y,Z=!(a.x>a.z)&&a.z>a.y;float face=X?(d.x>0.?0.:3.):Z?(d.z>0.?2.:5.):(d.y>0.?1.:4.);
+  vec2 q=X?vec2(d.x>0.?d.z:-d.z,d.y)/a.x:Z?vec2(d.z>0.?-d.x:d.x,d.y)/a.z:vec2(-d.x,d.y>0.?-d.z:d.z)/a.y;
+  float fi=max(cubeUV_minMipLevel-mipInt,0.),size=exp2(max(mipInt,cubeUV_minMipLevel)),low=step(2.5,face);vec2 uv=(.5*(q+1.))*(size-2.)+1.;uv.y+=low*size;uv.x+=(face-3.*low)*size+fi*3.*cubeUV_minTileSize;uv.y+=4.*(exp2(CUBEUV_MAX_MIP)-size);return textureLod(envMap,uv*vec2(CUBEUV_TEXEL_WIDTH,CUBEUV_TEXEL_HEIGHT),0.).rgb;}
+ `+s.slice(b,c)+`
+ vec4 textureCubeUV(sampler2D envMap,vec3 sampleDir,float roughness){float mip=clamp(roughnessToMip(roughness),cubeUV_m0,CUBEUV_MAX_MIP);
+ #ifdef LITE
+  return vec4(bilinearCubeUV(envMap,sampleDir,floor(mip+.5)),1.);
+ #else
+  float f=fract(mip),i=floor(mip);return vec4(mix(bilinearCubeUV(envMap,sampleDir,i),bilinearCubeUV(envMap,sampleDir,i+1.),f),1.);
+ #endif
+ }
+#endif`}
+// said once, when it is known what the chip can carry and before the first surface is made
+export const lighter=gl=>{const put=gl.shaderSource;gl.shaderSource=function(h,s){return put.call(this,h,s.replace(/^(#version[^\n]*\n)?/,'$1#define LITE\n'))}}
 // ---- leaf edges: a dot is either leaf or air, by a throw of the dice that changes with every picture; gathered together that is a soft edge
 C.alphatest_fragment=`#ifdef ALPHA_TO_COVERAGE
  {

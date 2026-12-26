@@ -15,7 +15,10 @@ on a weaker one, so that it stays smooth. If the first page says that the browse
 chip, turn on "hardware acceleration" in the browser's settings and open the file again.
 
 The game starts in five steps, and the loading page names the step and the very thing it is working on.
-If the graphics chip stops, a card says at which step, and the button "Reload Graphics" loads the game again
+On Windows, and on every chip it does not know, the game starts with a lighter picture: thinner grass, smaller
+pictures, simpler shadows. A strong graphics card gets the full picture after two minutes of play without trouble,
+from the next start on.
+If the graphics chip stops, the game loads again by itself the first time. A card says at which step it stopped, and the button "Reload Graphics" loads the game again
 with a simpler picture. "Copy details" on that card copies everything that helps to find the cause.
 If one certain part stopped it, that part is drawn in a plainer way the next time, and left out if even
 that is too much.

@@ -14,7 +14,11 @@ export function makeBuild(renderer,{gone=()=>false,pace=async()=>{},most=/Window
  // what the additions of the game make of a surface: its text, and what it asks for beside its own pictures
  const text=m=>{let r=read.get(m);if(r)return r;const id=LIB[m.type];r={uniforms:{},key:''};if(id){const s={uniforms:r.uniforms,vertexShader:THREE.ShaderLib[id].vertexShader,fragmentShader:THREE.ShaderLib[id].fragmentShader};m.onBeforeCompile(s,renderer);r.key=sum(s.vertexShader+'\n//\n'+s.fragmentShader)}read.set(m,r);return r}
  // two materials whose programs read the same get the same name, whoever made them
- const share=m=>{if(!LIB[m.type]||named.has(m))return;m.name||='';named.add(m);m.customProgramCacheKey=()=>text(m).key}
+  // in the safe profile plain things without a picture of their own get a white one, and a flat relief: then stone, wood, iron and cloth are one
+ // program instead of a dozen
+ const dot=(c,srgb)=>{const t=new THREE.DataTexture(new Uint8Array(c),1,1);t.name='one dot';if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t};let white=null,flat=null,ones=null
+ const alike=m=>{if(!CARE.n||m.type!=='MeshStandardMaterial'||m.name||m.metalnessMap||m.emissiveMap)return;white??=dot([255,255,255,255],true);flat??=dot([128,128,255,255]);ones??=dot([255,255,255,255]);m.map??=white;m.normalMap??=flat;m.roughnessMap??=ones}
+ const share=m=>{if(!LIB[m.type]||named.has(m))return;alike(m);m.name||='';named.add(m);m.customProgramCacheKey=()=>text(m).key}
  // one surface: made in the background; the promise is kept when it can be used
  let busy=0;const made=(m,os,camera,scene,target)=>{const t0=performance.now(),one=f=>os.forEach(f),was=renderer.getRenderTarget();renderer.setRenderTarget(target);busy++;BUILD.all++;const p=renderer.compileAsync({traverse:one,traverseVisible(){}},camera,scene).then(()=>{busy--;BUILD.done++;const d=performance.now()-t0;if(d>BUILD.worst){BUILD.worst=d;BUILD.of=nameOf(m,os[0])}});renderer.setRenderTarget(was);return p}
  // not more than a few at once: the promise is kept as soon as there is room for another
